@@ -6,7 +6,7 @@ I used Claude for writing the notebook code. The following parts were generated 
 against its outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full
 responsibility for this work.
 
-## Task B: Wine Critic Scores
+## Task B2: Wine Critic Scores
 
 I used Claude (Anthropic) for writing the notebook code and drafting the wording of the
 report from the outputs I ran. The following parts were generated or substantially assisted by AI: the notebook cells and the
