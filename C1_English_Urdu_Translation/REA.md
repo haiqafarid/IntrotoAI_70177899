@@ -1,0 +1,12 @@
+# Task C1 Dataset: OPUS-100 English-Urdu
+
+- **Source**: Hugging Face Datasets (`Helsinki-NLP/opus-100`, config `en-ur`)
+- **URL**: https://huggingface.co/datasets/Helsinki-NLP/opus-100
+- **Pretrained Reference Model**: https://huggingface.co/Helsinki-NLP/opus-mt-en-ur
+
+## How to Download
+Loaded directly via Hugging Face `datasets` in the notebook:
+```python
+from datasets import load_dataset
+en_ur = load_dataset("Helsinki-NLP/opus-100", "en-ur")
+```
