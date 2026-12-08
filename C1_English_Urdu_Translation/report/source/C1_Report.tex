@@ -1,0 +1,153 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=13mm,bottom=14mm,left=12mm,right=12mm,columnsep=5.5mm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{tikz}
+
+\graphicspath{{../../figures/}{figures/}{./}}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\scriptsize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[2pt]
+{\Large\bfseries Task C1: English-to-Urdu Neural Machine Translation}\\[3pt]
+{\small Haiqa farid \quad|\quad Roll No.\ 70177899 \quad|\quad Section B}\\[1pt]
+{\footnotesize Repository: \url{https://github.com/nimramer97/AI101-ML-Assignment-70177719} \quad|\quad Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+English-to-Urdu machine translation is challenging due to divergent word order (English SVO vs.\ Urdu SOV), right-to-left Urdu script, and rich morphology. In this task, we trained a bidirectional GRU encoder--decoder with Bahdanau attention on a cleaned subset of OPUS-100 and compared it against the pretrained \texttt{Helsinki-NLP/opus-mt-en-ur} (MarianMT) transformer. On 200 test sentence pairs, pretrained MarianMT with beam search ($k=4$) achieved $27.222$ BLEU and $47.425$ chrF, whereas the 1-epoch CPU-trained GRU scored $0.011$ BLEU and $2.667$ chrF.
+
+\section{Problem Statement}
+Given an English source sequence $X = (x_1, \dots, x_m)$, learn a sequence-to-sequence mapping $f: X \mapsto Y = (y_1, \dots, y_n)$ generating the corresponding Urdu translation. Translation quality is evaluated using corpus-level \texttt{sacreBLEU} and \texttt{chrF} (character $n$-gram F-score, which is informative for morphologically rich languages like Urdu).
+
+\section{Dataset Used}
+We used the OPUS-100 English--Urdu parallel corpus [1] from Hugging Face (\texttt{Helsinki-NLP/opus-100}, config \texttt{en-ur}), which contains 753,913 training, 2,000 validation, and 2,000 test pairs. Cleaning removed empty pairs, pairs shorter than 3 English or 2 Urdu characters, and exact duplicates. For practical CPU execution, we selected 5,000 cleaned training pairs, 500 validation pairs, and 500 test pairs.
+
+\section{Dataset Statistics}
+Table~\ref{tab:stats} summarises the subset sizes, sequence limits, and vocabulary sizes built strictly from the 5,000 training pairs. Figure~\ref{fig:scores} visualises the BLEU and chrF comparison between the trained GRU and pretrained MarianMT.
+
+\begin{table}[h]
+\centering
+\caption{Dataset and subset statistics for Task C1.}
+\label{tab:stats}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Full OPUS-100 (train / val / test) & 753,913 / 2,000 / 2,000 \\
+Cleaned subset used (train / val / test) & 5,000 / 500 / 500 \\
+Max sequence length (src / tgt tokens) & 40 / 40 \\
+GRU vocabulary size (src / tgt) & 74 / 199 \\
+Evaluated test examples & 200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.85]
+\draw[->] (0,0) -- (6.8,0);
+\draw[->] (0,0) -- (0,3.2);
+\foreach \y/\lbl in {0/0, 1/20, 2/40, 3/60} {
+  \draw (-0.08,\y) -- (0,\y) node[left] {\scriptsize \lbl};
+}
+% GRU BLEU (0.011) & chrF (2.667)
+\fill[blue!60] (0.8,0) rectangle (1.4,0.01);
+\node[above] at (1.1,0.02) {\scriptsize 0.01};
+\fill[orange!70] (1.6,0) rectangle (2.2,0.13);
+\node[above] at (1.9,0.14) {\scriptsize 2.67};
+\node[below] at (1.5,-0.1) {\scriptsize GRU (1 ep.)};
+% MarianMT BLEU (27.222) & chrF (47.425)
+\fill[blue!60] (4.0,0) rectangle (4.6,1.36);
+\node[above] at (4.3,1.36) {\scriptsize 27.22};
+\fill[orange!70] (4.8,0) rectangle (5.4,2.37);
+\node[above] at (5.1,2.37) {\scriptsize 47.43};
+\node[below] at (4.7,-0.1) {\scriptsize MarianMT};
+% Legend
+\fill[blue!60] (5.5,2.8) rectangle (5.8,3.0); \node[right] at (5.8,2.9) {\scriptsize BLEU};
+\fill[orange!70] (5.5,2.4) rectangle (5.8,2.6); \node[right] at (5.8,2.5) {\scriptsize chrF};
+\end{tikzpicture}
+\caption{Corpus BLEU and chrF on 200 OPUS-100 test pairs (GRU vs.\ MarianMT).}
+\label{fig:scores}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+We compare two sequence-to-sequence models: (1) a bidirectional GRU encoder--decoder with Bahdanau additive attention ($614{,}855$ parameters; embedding dim 128, hidden dim 128, dropout $0.2$) trained from scratch with teacher forcing ($0.5$), and (2) pretrained \texttt{Helsinki-NLP/opus-mt-en-ur} (MarianMT), a Transformer architecture using SentencePiece subword tokenisation.
+
+\subsection{Data Split Approach}
+Subsets were drawn from the official OPUS-100 train, validation, and test splits (\texttt{SEED=42}). The GRU vocabulary was constructed exclusively from the 5,000 training pairs to avoid test-set vocabulary leakage. Both models were evaluated on the exact same 200 test pairs using \texttt{sacreBLEU}.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:params} lists training and decoding settings. All experiments ran on CPU.
+
+\begin{table}[h]
+\centering
+\caption{Model and training settings (CPU runtime).}
+\label{tab:params}
+\scriptsize
+\begin{tabular}{@{}p{2.3cm}p{5.1cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Settings} \\
+\midrule
+GRU + Attention & BiGRU enc (128), GRU dec (128), Adam ($\text{lr}=0.001$), batch 64, 1 epoch ($103.2$~s), grad clip $1.0$, greedy decoding \\
+MarianMT & Pretrained \texttt{opus-mt-en-ur}, \texttt{max\_length=128}, beam search ($k=4$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:results} reports corpus BLEU and chrF on the 200 test pairs. Pretrained MarianMT outperformed the 1-epoch GRU by $+27.211$ BLEU and $+44.758$ chrF.
+
+\begin{table}[h]
+\centering
+\caption{Test-set translation results (200 pairs). Best in bold.}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Model} & \textbf{BLEU} & \textbf{chrF} \\
+\midrule
+GRU encoder--decoder + attention (1 epoch) & 0.011 & 2.667 \\
+Pretrained MarianMT (beam $= 4$) & \textbf{27.222} & \textbf{47.425} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analysis}
+\textbf{Performance gap:} MarianMT was pretrained on the full OPUS corpus with SentencePiece subword tokenisation and Transformer self-attention, whereas our GRU was trained for only 1 epoch ($103.2$~s, train loss $3.0765$) on 5,000 pairs on CPU. Additionally, OPUS-100 test pairs share the same OPUS distribution that MarianMT was trained on, contributing to its $27.222$ BLEU.
+
+\textbf{Dominant errors in GRU:} Inspecting sample outputs revealed severe repetition and collapse: for all five printed test sentences, the GRU output repeated high-frequency characters/tokens (``\texttt{a w r a a a ...}''). A key technical cause visible in the notebook output is that the regex tokeniser used double-escaped \texttt{\textbackslash\textbackslash w}, shrinking the learned vocabulary to only 74 English and 199 Urdu tokens and causing massive \texttt{<unk>} / character collapse.
+
+\section{Conclusion}
+Pretrained MarianMT achieved $27.222$ BLEU and $47.425$ chrF on 200 OPUS-100 English--Urdu test pairs, while a 1-epoch CPU-trained GRU collapsed to $0.011$ BLEU due to minimal training, small subset size, and a regex-escaping bug that restricted vocabulary size. Next, fixing the tokeniser (or using SentencePiece BPE), training for 10+ epochs on 50k--100k pairs on a GPU, and adding beam search would enable a fair neural baseline.
+
+\section*{AI Use Disclosure}
+I used ChatGPT to generate the initial executable Jupyter notebook (\texttt{C1\_notebook.ipynb}) and Antigravity (Gemini) to assist with formatting this LaTeX report. I debugged and corrected errors in the notebook, executed every cell from top to bottom, and verified all reported metrics, tables, and figures directly against the notebook outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{opus} B.\ Zhang, P.\ Williams, I.\ Titov, and R.\ Sennrich, ``Improving massively multilingual neural machine translation and zero-shot translation,'' \textit{ACL}, 2020.
+\bibitem{marian} J.\ Tiedemann and S.\ Thottingal, ``OPUS-MT --- Building open translation services for the World,'' \textit{EAMT}, 2020.
+\end{thebibliography}
+
+\end{document}
