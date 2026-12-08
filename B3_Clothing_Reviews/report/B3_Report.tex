@@ -1,0 +1,165 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,top=15mm,bottom=16mm,left=13mm,right=13mm,columnsep=5.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\normalfont\fontsize{10.5}{12}\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\fontsize{9.5}{11}\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{1.5pt}
+
+\begin{document}
+
+\twocolumn[{
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[3pt]
+{\Large\textbf{Task B3: Predicting Star Ratings of E-Commerce Clothing Reviews}}\\[4pt]
+{\small Haiqa Farid \quad|\quad Roll No.\ 70177899 \quad|\quad Section [Section]}\\[1pt]
+{\footnotesize Repository: \url{https://github.com/haiqafarid/IntrotoAI_70177899} \quad|\quad Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{-4pt}
+\hrule
+\vspace{6pt}
+}]
+
+\section{Introduction}
+Predicting fine-grained 1--5 star ratings from customer review text and product metadata supports automated quality monitoring, yet severe positive skew and subjective boundaries between adjacent scores make exact ordinal prediction difficult. In this study, we compare multinomial Logistic Regression, Linear SVM, and LightGBM (with and without class weighting) on 22,641 cleaned women's clothing reviews while strictly excluding the post-hoc \texttt{Recommended IND} column. Balanced class weighting improves Macro-F1 across every model, with balanced LightGBM reaching 0.4878 Macro-F1 (0.4460 ordinal MAE) on 5 classes and 0.6367 Macro-F1 (80.92\% accuracy) when re-framed into 3 sentiment tiers.
+
+\section{Problem Statement}
+Given a review $\mathbf{x} = (\mathbf{x}_{\text{text}}, \mathbf{x}_{\text{struct}})$ consisting of merged review text/title and non-leaking metadata (\texttt{Age}, feedback count, review length, and product categories), learn an ordinal multi-class classifier $f:\mathbf{x}\mapsto y \in \{1,2,3,4,5\}$. Because 55.4\% of cleaned reviews are 5-star ratings, primary evaluation uses \textbf{Macro-F1}, supported by accuracy, weighted-F1, per-class recall, and ordinal MAE ($\frac{1}{N}\sum |\hat{y}_i - y_i|$). \textbf{Leakage constraint:} \texttt{Recommended IND} is excluded because the customer submits it at the exact same moment as the rating, so it is unavailable at prediction time.
+
+\section{Dataset Used}
+We use the \textbf{Women's E-Commerce Clothing Reviews} dataset (\texttt{nicapotato/womens-ecommerce-clothing-reviews}, CC0) \cite{nicapotato2018}, containing 23,486 raw rows and 10 columns. Cleaning removes 845 rows with empty \texttt{Review Text}, leaving \textbf{22,641} reviews. \texttt{Title} and \texttt{Review Text} are concatenated, missing category labels are filled as \texttt{Missing}, and numeric features \texttt{Age}, $\log(1+\text{Positive Feedback Count})$, and word-count \texttt{review\_length} are computed row-wise.
+
+\section{Dataset Statistics}
+Table~\ref{tab:b3_stats} summarises the cleaned dataset and splits, while Fig.~\ref{fig:b3_eda} visualises the heavy 5-star skew, review lengths (shorter at 5 stars: mean 60.6 words vs.\ 67.6 at 3 stars), reviewer ages ($43.28 \pm 12.33$), and department rating averages (from 3.84 in \emph{Trend} to 4.28 in \emph{Bottoms}).
+
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task B3.}
+\label{tab:b3_stats}
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & 22,641 (dropped 845 empty reviews) \\
+Features (numeric / cat. / text) & 3 / 3 / 1 merged text (TF-IDF 20,000) \\
+Target classes & 5 ordinal ratings (1--5 stars) \\
+Rating 1..5 counts & 821 / 1,549 / 2,823 / 4,908 / 12,540 \\
+Train / val / test (70/15/15) & 15,848 / 3,396 / 3,397 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/b3_eda.png}
+\caption{EDA: star rating skew, review length by rating, reviewer age distribution, and mean rating by department.}
+\label{fig:b3_eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+We evaluate three model families: (1) multinomial \textbf{Logistic Regression}, (2) \textbf{LinearSVC}, and (3) \textbf{LightGBM}, each tested with \texttt{class\_weight=None} and \texttt{class\_weight='balanced'}. Inside a \texttt{ColumnTransformer}, numerics are median-imputed and standardised, categories are one-hot encoded, and text uses \texttt{TfidfVectorizer(max\_features=20000, ngram\_range=(1,2), sublinear\_tf=True, min\_df=2)}.
+
+\subsection{Data Split Approach}
+We apply a stratified 70/15/15 split (\texttt{random\_state=42}), yielding 15,848 train, 3,396 validation, and 3,397 test samples. All encoders and TF-IDF vocabularies fit strictly on training data; hyperparameters are tuned on validation Macro-F1; the test set is evaluated once.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:b3_params} reports search grids and validation-selected hyperparameters.
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search spaces and validation Macro-F1.}
+\label{tab:b3_params}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Model} & \textbf{Search Space} & \textbf{Selected} & \textbf{Val M-F1} \\
+\midrule
+LogReg (None/bal) & $C \in \{0.5,1,2,5\}$ & $C=5$ / $C=2$ & .4494 / .4947 \\
+LinearSVC (None/bal) & $C \in \{0.1,0.5,1,2\}$ & $C=2$ / $C=0.1$ & .4484 / .4905 \\
+LightGBM (None/bal) & $n\in\{200,350\}$, lr$\in\{.05,.1\}$ & 200,.05 / 200,.05 & .4231 / .4600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:b3_results} reports all six 5-class models on the test set ($n=3,397$), Table~\ref{tab:b3_ablation} presents the modality ablation and 3-class re-framing for the winning \textbf{LightGBM} (\texttt{cw=balanced}) model, and Fig.~\ref{fig:b3_results} shows both 5$\times$5 and 3$\times$3 confusion matrices.
+
+\begin{table}[h]
+\centering
+\caption{Test-set 5-class results ($n=3,397$). Best values in bold.}
+\label{tab:b3_results}
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Macro-F1} & \textbf{W-F1} & \textbf{Ord.\ MAE} \\
+\midrule
+LightGBM (\texttt{cw=balanced}) & 0.6326 & \textbf{0.4878} & 0.6376 & 0.4460 \\
+LogReg (\texttt{cw=balanced}) & 0.6397 & 0.4857 & \textbf{0.6476} & 0.4413 \\
+LinearSVC (\texttt{cw=balanced}) & \textbf{0.6559} & 0.4828 & 0.6455 & \textbf{0.4304} \\
+LogReg (\texttt{cw=None}) & 0.6506 & 0.4482 & 0.6322 & 0.4342 \\
+LightGBM (\texttt{cw=None}) & 0.6509 & 0.4383 & 0.6239 & 0.4495 \\
+LinearSVC (\texttt{cw=None}) & 0.6323 & 0.4274 & 0.6153 & 0.4704 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Feature ablation (5-class) and 3-class re-framing (LightGBM bal.).}
+\label{tab:b3_ablation}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Setup} & \textbf{Dims} & \textbf{Acc.} & \textbf{Macro-F1} & \textbf{W-F1} & \textbf{MAE} \\
+\midrule
+Structured only (5-cls) & 35 & 0.2614 & 0.1924 & 0.3025 & 1.4619 \\
+Text only (5-cls) & 20,000 & 0.6300 & 0.4832 & 0.6356 & 0.4492 \\
+Combined (5-cls) & 20,035 & 0.6326 & 0.4878 & 0.6376 & 0.4460 \\
+3-Class (Neg/Neu/Pos) & 20,035 & \textbf{0.8092} & \textbf{0.6367} & \textbf{0.8214} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../../figures/b3_results.png}
+\caption{5$\times$5 star-rating confusion matrix (left) and 3-class sentiment confusion matrix (right) for LightGBM (balanced).}
+\label{fig:b3_results}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Adjacent confusion and label ambiguity:} Per-class recall for balanced LightGBM across stars 1--5 is 0.3902, 0.3147, 0.4670, 0.4464, and 0.7980, respectively, with heavy bidirectional confusion between 4 vs.\ 5 stars and 2 vs.\ 3 stars (Fig.~\ref{fig:b3_results}). This reflects inherent label ambiguity rather than pure modelling failure: two customers using similar praise often choose 4 vs.\ 5 stars subjectively (exemplified by a true-4 review predicted as 5: \emph{``I'm over 50... and love this dress! The large is perfect for me...''}).
+
+\textbf{Value of structured features:} Structured metadata alone achieves only 0.1924 Macro-F1 (MAE 1.4619), and adding it to TF-IDF text raises Macro-F1 only marginally from 0.4832 to 0.4878 (+0.0046), confirming that sentiment resides overwhelmingly in review text.
+
+\textbf{3-class business framing and misclassifications:} Merging 1--2 (Negative), 3 (Neutral), and 4--5 (Positive) boosts Macro-F1 from 0.4878 to \textbf{0.6367} and accuracy to \textbf{80.92\%} (Positive F1 = 0.9197), making it far more reliable for routing dissatisfied customers to support teams. Remaining errors stem from mixed sentiment or subtle defect phrasing: (1) a true-2 review predicted as 4 (\emph{``Too sheer... great style and beautiful light fabric, but you can see right thru it''}) is misled by positive adjectives (\emph{``great style''}, \emph{``beautiful''}); (2) a true-1 review predicted as 3 (\emph{``Fell apart after 3 wearings. I loved these pants... seams ripped open''}) mixes strong opening praise (\emph{``loved''}) with a structural defect; and (3) the true-4 review above predicted as 5 uses purely enthusiastic phrasing.
+
+\section{Conclusion}
+Class-balanced LightGBM and linear TF-IDF models reliably separate positive from negative sentiment (80.92\% 3-class accuracy) while avoiding \texttt{Recommended IND} leakage, whereas 5-star boundary noise limits exact Macro-F1 to 0.4878. Future work should fine-tune pretrained transformers or ordinal regression losses to handle mixed-sentiment clauses.
+
+\section*{AI Use Disclosure}
+I used Google Gemini (Antigravity AI Assistant) for scaffolding \texttt{B3\_notebook.ipynb}, building the leakage-free \texttt{ColumnTransformer} pipeline and plots, and formatting this LaTeX report. I verified every table entry, confusion matrix, and misclassified review by executing the notebook end-to-end. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{nicapotato2018} N.~Brooks (nicapotato), ``Women's E-Commerce Clothing Reviews,'' Kaggle, 2018. \url{https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews}
+\bibitem{pedregosa2011} F.~Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
