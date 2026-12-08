@@ -1,0 +1,133 @@
+﻿\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=13mm,bottom=14mm,left=12mm,right=12mm,columnsep=5.5mm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{caption}
+
+\graphicspath{{../../figures/}{figures/}{./}}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\scriptsize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[2pt]
+{\Large\bfseries Task C2: Abstractive Summarisation of BBC News Articles}\\[3pt]
+{\small Nimra Amer \quad|\quad Roll No.\ 70177719 \quad|\quad Section B}\\[1pt]
+{\footnotesize Repository: \url{https://github.com/nimramer97/AI101-ML-Assignment-70177719} \quad|\quad Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+Extreme abstractive summarisation condenses a full news article into a single informative sentence that paraphrases rather than extracts text. In this task, we compared three approaches on the BBC XSum dataset: an extractive Lead-1 baseline, a compact GRU encoder--decoder with additive attention, and a fine-tuned \texttt{google-t5/t5-small} Transformer. Fine-tuned T5-small achieved the highest scores ($\text{ROUGE-1}=0.2428$, $\text{ROUGE-2}=0.0570$, $\text{ROUGE-L}=0.1822$), outperforming Lead-1 by $+0.0777$ ROUGE-1.
+
+\section{Problem Statement}
+Given a BBC news article $X = (x_1, \dots, x_m)$, generate a single-sentence abstractive summary $Y = (y_1, \dots, y_n)$ capturing the central event. Performance is evaluated using ROUGE-1, ROUGE-2, and ROUGE-L F1-scores against journalist-written reference summaries.
+
+\section{Dataset Used}
+We used the XSum dataset [1] from Hugging Face (\texttt{EdinburghNLP/xsum}), comprising 204,045 training, 11,332 validation, and 11,334 test BBC articles paired with one-sentence summaries. For practical CPU execution, we drew reproducible subsets of 1,200 training, 200 validation, and 200 test articles for T5-small (and 500 train / 100 val / 100 test for the GRU baseline). No empty articles or summaries were found.
+
+\section{Dataset Statistics}
+In the 1,200-article training subset, article length averages $366.4 \pm 288.4$ words (median $292.0$, max $2,694.0$), while reference summaries average $21.2 \pm 5.3$ words (median $21.0$, max $48.0$), reflecting a compression ratio of roughly $17:1$ (Figure~\ref{fig:eda}, Table~\ref{tab:stats}).
+
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task C2.}
+\label{tab:stats}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Full XSum (train / val / test) & 204,045 / 11,332 / 11,334 \\
+T5 subset (train / val / test) & 1,200 / 200 / 200 \\
+GRU subset (train / val / test) & 500 / 100 / 100 \\
+Article length (mean $\pm$ sd, words) & $366.4 \pm 288.4$ \\
+Summary length (mean $\pm$ sd, words) & $21.2 \pm 5.3$ \\
+Empty articles / summaries & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.90\linewidth]{fig_C2_1.png}
+\caption{Word-count distributions for XSum articles (left) and reference summaries (right).}
+\label{fig:eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+We evaluate three methods: (1) \textbf{Lead-1}, extracting the first sentence of the article; (2) \textbf{Attentive GRU}, a 1-layer GRU encoder--decoder with additive attention (emb 128, hidden 128) sharing T5's SentencePiece vocabulary; and (3) \textbf{Fine-tuned T5-small} (\texttt{google-t5/t5-small}) with the \texttt{"summarize: "} prefix.
+
+\subsection{Data Split Approach}
+Subsets were sliced from the official XSum train/validation/test splits (\texttt{SEED=42}) so there is zero overlap between splits. All models were evaluated with \texttt{rouge\_scorer} (stemming enabled) on their respective test subsets.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:params} lists training and generation parameters. Both neural models ran for 1 epoch on CPU.
+
+\begin{table}[h]
+\centering
+\caption{Model hyperparameters and CPU training time.}
+\label{tab:params}
+\scriptsize
+\begin{tabular}{@{}p{2.2cm}p{5.2cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Settings} \\
+\midrule
+T5-small & \texttt{lr=3e-4}, batch 2 (grad accum 4), 1 epoch ($27.42$~min), max\_in 512, max\_tgt 64, beam $=4$ \\
+Attentive GRU & AdamW ($\text{lr}=2\times 10^{-3}$), batch 16, 1 epoch ($0.72$~min, loss $8.1485$), src 96, tgt 40, greedy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:results} compares ROUGE-1, ROUGE-2, and ROUGE-L F1 scores. Fine-tuned T5-small outperformed Lead-1 and the 1-epoch GRU across every metric.
+
+\begin{table}[h]
+\centering
+\caption{Test-set ROUGE F1 comparison on XSum. Best in bold.}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{ROUGE-1} & \textbf{ROUGE-2} & \textbf{ROUGE-L} \\
+\midrule
+Lead-1 (200 test) & 0.1651 & 0.0176 & 0.1237 \\
+GRU + attention (100 test) & 0.0436 & 0.0000 & 0.0431 \\
+Fine-tuned T5-small (200 test) & \textbf{0.2428} & \textbf{0.0570} & \textbf{0.1822} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analysis}
+\textbf{Why Lead-1 underperforms on XSum:} Unlike datasets such as CNN/DailyMail, XSum reference summaries are single-sentence abstractive syntheses written by BBC journalists that often combine facts from multiple paragraphs. On the first test article (Prison Link Cymru), Lead-1 copies a 26-word opening sentence about referrals, whereas the reference summarises the overarching conclusion (``chronic need for more housing...''), yielding low bigram overlap ($\text{ROUGE-2}=0.0176$).
+
+\textbf{T5-small vs.\ GRU:} Even with only 1,200 training articles and 1 epoch on CPU, T5-small generates a coherent, accurate summary (``Prison Link Cymru, a charity that works in Wales, has said the need for accommodation is `chronic'.'') closely matching the reference. By contrast, the 1-epoch GRU trained on 500 truncated (96-token) articles suffered severe token repetition (``\texttt{a a a a ...}'') and $0.0000$ ROUGE-2, because 1 epoch is far too short to learn both vocabulary alignment and decoding from scratch. Truncating inputs (96 tokens for GRU, 512 for T5) also discards late-article details when articles reach 2,694 words.
+
+\section{Conclusion}
+Fine-tuned T5-small achieved $0.2428$ ROUGE-1 and $0.1822$ ROUGE-L on XSum, beating Lead-1 ($0.1651$ ROUGE-1) and a 1-epoch GRU ($0.0436$ ROUGE-1). Pretrained seq2seq representations are critical when training data and compute are limited. Next, training T5-small on 20,000 articles for 3 epochs on a GPU with \texttt{no\_repeat\_ngram\_size=3} and checking hallucination rates would strengthen results.
+
+\section*{AI Use Disclosure}
+I used ChatGPT to generate the initial executable Jupyter notebook (\texttt{C2\_notebook.ipynb}) and Antigravity (Gemini) to assist with formatting this LaTeX report. I debugged and corrected errors in the notebook, executed every cell from top to bottom, and verified all reported metrics, tables, and figures directly against the notebook outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{xsum} S.\ Narayan, S.\ B.\ Cohen, and M.\ Lapata, ``Don't give me the details, just the summary! Topic-aware convolutional neural networks for extreme summarization,'' \textit{EMNLP}, 2018.
+\bibitem{t5} C.\ Raffel \textit{et al.}, ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \textit{JMLR}, vol.\ 21, 2020.
+\end{thebibliography}
+
+\end{document}
