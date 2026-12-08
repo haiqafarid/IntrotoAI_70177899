@@ -18,7 +18,7 @@
 \titlespacing*{\subsection}{0pt}{4pt}{2pt}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{1.5pt}
-
+\usepackage{float}
 \begin{document}
 
 \twocolumn[
@@ -65,7 +65,7 @@ Train / val / test (70/15/15) & 9,527 / 2,042 / 2,042 \\
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{../../figures/a3_eda.png}
+\includegraphics[width=\linewidth]{figures/a3_eda.png}
 \caption{Variety counts ($n=13,611$) and 2-D PCA projection on standardised training data (81.9\% variance).}
 \label{fig:a3_eda}
 \end{figure}
@@ -140,7 +140,7 @@ Random Forest (\texttt{cw=balanced}) & 0.9148 & 0.9276 & 0.9148 \\
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{../../figures/a3_results.png}
+\includegraphics[width=\linewidth]{figures/a3_results.png}
 \caption{7$\times$7 confusion matrix for SVM-RBF (\texttt{cw=None}) and Macro-F1 across PCA components $k \in \{2,4,8,16\}$.}
 \label{fig:a3_results}
 \end{figure}
@@ -162,5 +162,9 @@ I used Google Gemini (Antigravity AI Assistant) for scaffolding \texttt{A3\_note
 \bibitem{koklu2020} M.~Koklu and I.~A.~Ozkan, ``Multiclass classification of dry beans using computer vision and machine learning techniques,'' \emph{Comput.\ Electron.\ Agric.}, vol.~174, p.~105507, 2020.
 \bibitem{pedregosa2011} F.~Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol.~12, pp.~2825--2830, 2011.
 \end{thebibliography}
-
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{figures/a3_boxplots_corr.png}
+\caption{Model results.}
+\end{figure}
 \end{document}
