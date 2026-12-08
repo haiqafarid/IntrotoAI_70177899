@@ -1,34 +1,38 @@
 # IntrotoAI_70177899
-| Haiqa Farid |
-| 70177899 |
-| Section B |
-| AI-101 Introduction to Artificial Intelligence |
-| Dr. Muhammad Awais |
+
+| Name | Student ID | Section | Course | Instructor |
+|---|---|---|---|---|
+| Haiqa Farid | 70177899 | Section B | AI-101 Introduction to Artificial Intelligence | Dr. Muhammad Awais |
 
 ## Tasks attempted
 
-| Pool | Task | Status |
-|---|---|---|
-| A (Numerical) | **A2: Concrete Compressive Strength** | Done |
-| B (Numerical + Text) | [add task ID, e.g. B2] | [in progress / done] |
-| C (Sequence-to-Sequence) | [add task ID, e.g. C3] | [in progress / done] |
+| Pool | Task | Details | Status |
+|---|---|---|---|
+| A (Numerical) | **A1: Breast Cancer** | Classify tumours as benign or malignant | Done |
+| A (Numerical) | **A2: Concrete Compressive Strength** | Predict strength (MPa) from mix design and age | Done |
+| A (Numerical) | **A3: Dry Beans** | Classify bean varieties from shape measurements | Done |
+| B (Numerical + Text) | **B1: Fake Job Postings** | Detect fraudulent job adverts | Done |
+| B (Numerical + Text) | **B2: Wine Reviews** | Predict wine ratings from review text and features | Done |
+| B (Numerical + Text) | **B3: Clothing Reviews** | Predict product recommendation from reviews and features | Done |
+| C (Sequence-to-Sequence) | **C1: English-Urdu Translation** | Translate English sentences into Urdu | Done |
+| C (Sequence-to-Sequence) | **C2: News Summarisation** | Generate short summaries of news articles | Done |
+| C (Sequence-to-Sequence) | **C3: Image Captioning** | Generate text captions for images | Done |
 
 Bonus tasks: none.
 
 ## Links
 
-| Task | Notebook | Report |
-|---|---|---|
-| A2 | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [70177899_A2_Report.pdf](A2_Concrete_Strength/report/70177899_A2_Report.pdf) |
-| B | [add link] | [add link] |
-| C | [add link] | [add link] |
-
-## A2 summary
-
-Predicting concrete compressive strength (MPa) from mix design and age (UCI id 165, 1030 samples).
-Five models (Linear, Poly + Ridge, Random Forest, Gradient Boosting, MLP) were compared with and without two engineered
-features (water/cement ratio, log(age)). Best model: Gradient Boosting with engineered features,
-test MAE 2.805, RMSE 4.183, R2 0.932. Random seed: 42.
+| Task | Folder | Notebook | Report |
+|---|---|---|---|
+| A1 | [A1_Breast_Cancer](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/A1_Breast_Cancer) | [A1_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/A1_Breast_Cancer/A1_notebook.ipynb) | [70177899_A1_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/A1_Breast_Cancer/report/70177899_A1_Report.pdf) |
+| A2 | [A2_Concrete_Strength](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/A2_Concrete_Strength) | [A2_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/A2_Concrete_Strength/A2_notebook.ipynb) | [70177899_A2_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/A2_Concrete_Strength/report/70177899_A2_Report.pdf) |
+| A3 | [A3_Dry_Beans](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/A3_Dry_Beans) | [A3_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/A3_Dry_Beans/A3_notebook.ipynb) | [70177899_A3_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/A3_Dry_Beans/report/70177899_A3_Report.pdf) |
+| B1 | [B1_Fake_Job_Postings](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/B1_Fake_Job_Postings) | [B1_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/B1_Fake_Job_Postings/B1_notebook.ipynb) | [70177899_B1_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/B1_Fake_Job_Postings/report/70177899_B1_Report.pdf) |
+| B2 | [B2_Wine_Reviews](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/B2_Wine_Reviews) | [B2_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/B2_Wine_Reviews/B2_notebook.ipynb) | [70177899_B2_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/B2_Wine_Reviews/report/70177899_B2_Report.pdf) |
+| B3 | [B3_Clothing_Reviews](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/B3_Clothing_Reviews) | [B3_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/B3_Clothing_Reviews/B3_notebook.ipynb) | [70177899_B3_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/B3_Clothing_Reviews/report/70177899_B3_Report.pdf) |
+| C1 | [C1_English_Urdu_Translation](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/C1_English_Urdu_Translation) | [C1_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/C1_English_Urdu_Translation/C1_notebook.ipynb) | [70177899_C1_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/C1_English_Urdu_Translation/report/70177899_C1_Report.pdf) |
+| C2 | [C2_News_Summarisation](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/C2_News_Summarisation) | [C2_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/C2_News_Summarisation/C2_notebook.ipynb) | [70177899_C2_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/C2_News_Summarisation/report/70177899_C2_Report.pdf) |
+| C3 | [C3_Image_Captioning](https://github.com/haiqafarid/IntrotoAI_70177899/tree/main/C3_Image_Captioning) | [C3_notebook.ipynb](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/C3_Image_Captioning/C3_notebook.ipynb) | [70177899_C3_Report.pdf](https://github.com/haiqafarid/IntrotoAI_70177899/blob/main/C3_Image_Captioning/report/70177899_C3_Report.pdf) |
 
 ## How to run
 
@@ -42,17 +46,55 @@ Packages are listed in `requirements.txt`.
 ## Repository structure
 
 ```
-AI101-ML-Assignment-701-77899/
+IntrotoAI_70177899/
 |-- README.md
 |-- AI_DISCLOSURE.md
 |-- requirements.txt
+|-- A1_Breast_Cancer/
+|   |-- A1_notebook.ipynb
+|   |-- figures/
+|   |-- report/  (PDF + source/)
+|   `-- data/README.md
 |-- A2_Concrete_Strength/
 |   |-- A2_notebook.ipynb
 |   |-- figures/
 |   |-- report/  (PDF + source/)
 |   `-- data/README.md
-|-- B?_.../   (Pool B task)
-`-- C?_.../   (Pool C task)
+|-- A3_Dry_Beans/
+|   |-- A3_notebook.ipynb
+|   |-- figures/
+|   |-- report/  (PDF + source/)
+|   `-- data/README.md
+|-- B1_Fake_Job_Postings/
+|   |-- B1_notebook.ipynb
+|   |-- figures/
+|   |-- report/  (PDF + source/)
+|   `-- data/README.md
+|-- B2_Wine_Reviews/
+|   |-- B2_notebook.ipynb
+|   |-- figures/
+|   |-- report/  (PDF + source/)
+|   `-- data/README.md
+|-- B3_Clothing_Reviews/
+|   |-- B3_notebook.ipynb
+|   |-- figures/
+|   |-- report/  (PDF + source/)
+|   `-- data/README.md
+|-- C1_English_Urdu_Translation/
+|   |-- C1_notebook.ipynb
+|   |-- figures/
+|   |-- report/  (PDF + source/)
+|   `-- data/README.md
+|-- C2_News_Summarisation/
+|   |-- C2_notebook.ipynb
+|   |-- figures/
+|   |-- report/  (PDF + source/)
+|   `-- data/README.md
+`-- C3_Image_Captioning/
+    |-- C3_notebook.ipynb
+    |-- figures/
+    |-- report/  (PDF + source/)
+    `-- data/README.md
 ```
 
 ## AI use
